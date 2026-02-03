@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkinSwap Backend Test</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      color: #fff;
+      min-height: 100vh;
+      margin: 0;
+      padding: 2rem;
+    }
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    h1 {
+      text-align: center;
+      font-size: 2.5rem;
+      margin-bottom: 0.5rem;
+    }
+    .subtitle {
+      text-align: center;
+      color: #888;
+      margin-bottom: 2rem;
+    }
+    .card {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+    }
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .status-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #4ade80;
+    }
+    .status-dot.offline { background: #f87171; }
+    .btn {
+      display: inline-block;
+      padding: 0.75rem 1.5rem;
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      color: #fff;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+    .btn:hover {
+      filter: brightness(1.1);
+    }
+    .btn-secondary {
+      background: rgba(255,255,255,0.1);
+    }
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .user-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: 2px solid #f97316;
+    }
+    .user-details h3 { margin: 0 0 0.25rem 0; }
+    .user-details p { margin: 0; color: #888; font-size: 0.9rem; }
+    #userSection { display: none; }
+    #loginSection { display: block; }
+    .endpoints {
+      font-family: monospace;
+      font-size: 0.85rem;
+      color: #888;
+    }
+    .endpoints li { margin-bottom: 0.5rem; }
+    code {
+      background: rgba(255,255,255,0.1);
+      padding: 0.2rem 0.4rem;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎮 SkinSwap</h1>
+    <p class="subtitle">Backend Test Page</p>
+    
+    <div class="card">
+      <div class="status">
+        <div class="status-dot" id="statusDot"></div>
+        <span id="statusText">Checking...</span>
+      </div>
+      
+      <!-- Login Section -->
+      <div id="loginSection">
+        <p>Log in with your Steam account to test the authentication:</p>
+        <a href="/auth/steam" class="btn">🎮 Login with Steam</a>
+      </div>
+      
+      <!-- User Section (shown when logged in) -->
+      <div id="userSection">
+        <div class="user-info">
+          <img id="userAvatar" class="user-avatar" src="" alt="Avatar">
+          <div class="user-details">
+            <h3 id="userName">Username</h3>
+            <p>Level <span id="userLevel">1</span> • <span id="userXP">0</span> XP</p>
+          </div>
+        </div>
+        <br>
+        <a href="/auth/logout" class="btn btn-secondary">Log Out</a>
+      </div>
+    </div>
+    
+    <div class="card">
+      <h3>📡 API Endpoints</h3>
+      <ul class="endpoints">
+        <li><code>GET /auth/steam</code> - Steam login</li>
+        <li><code>GET /auth/status</code> - Check login status</li>
+        <li><code>GET /auth/logout</code> - Log out</li>
+        <li><code>GET /api/users/me</code> - Your profile</li>
+        <li><code>GET /api/users/:id</code> - User profile</li>
+        <li><code>GET /api/trades</code> - Trade feed</li>
+        <li><code>POST /api/trades</code> - Create trade</li>
+      </ul>
+    </div>
+  </div>
+  
+  <script>
+    // Check authentication status on page load
+    async function checkAuth() {
+      try {
+        const res = await fetch('/auth/status');
+        const data = await res.json();
+        
+        document.getElementById('statusDot').classList.remove('offline');
+        document.getElementById('statusText').textContent = 'Server connected';
+        
+        if (data.authenticated) {
+          document.getElementById('loginSection').style.display = 'none';
+          document.getElementById('userSection').style.display = 'block';
+          document.getElementById('userAvatar').src = data.user.avatar;
+          document.getElementById('userName').textContent = data.user.username;
+          document.getElementById('userLevel').textContent = data.user.level;
+          document.getElementById('userXP').textContent = data.user.totalXP.toLocaleString();
+        }
+      } catch (error) {
+        document.getElementById('statusDot').classList.add('offline');
+        document.getElementById('statusText').textContent = 'Server not responding';
+      }
+    }
+    
+    checkAuth();
+  </script>
+</body>
+</html>
